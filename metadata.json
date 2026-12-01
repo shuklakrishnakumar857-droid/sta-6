@@ -1,0 +1,6 @@
+{
+  "name": "Los Solis V — Open World Action Sandbox",
+  "description": "A 3D open-world action driving and crime sandbox inspired by GTA V, featuring a sunlit coastal city, stealable vehicles, police chases, weapons, and heist contracts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

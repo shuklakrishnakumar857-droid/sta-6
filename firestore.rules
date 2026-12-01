@@ -1,0 +1,303 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened Global Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Validation Blueprint for PlayerProfile
+    function isValidPlayerProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid',
+        'email',
+        'displayName',
+        'callsign',
+        'preferredProtagonist',
+        'photoUrl',
+        'totalCashEarned',
+        'highestCash',
+        'missionsCompleted',
+        'peakWantedStars',
+        'totalPlaySeconds',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid',
+        'email',
+        'displayName',
+        'callsign',
+        'preferredProtagonist',
+        'photoUrl',
+        'totalCashEarned',
+        'highestCash',
+        'missionsCompleted',
+        'peakWantedStars',
+        'totalPlaySeconds',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.uid is string &&
+      data.uid.size() >= 1 &&
+      data.uid.size() <= 128 &&
+      data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.uid == request.auth.uid &&
+      data.uid == userId &&
+      data.email is string &&
+      data.email.size() >= 3 &&
+      data.email.size() <= 254 &&
+      data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$') &&
+      request.auth.token.email is string &&
+      data.email == request.auth.token.email &&
+      data.displayName is string &&
+      data.displayName.size() >= 1 &&
+      data.displayName.size() <= 60 &&
+      data.callsign is string &&
+      data.callsign.size() >= 2 &&
+      data.callsign.size() <= 24 &&
+      data.callsign.matches('^[a-zA-Z0-9_\\- ]+$') &&
+      data.preferredProtagonist is string &&
+      data.preferredProtagonist.size() >= 5 &&
+      data.preferredProtagonist.size() <= 16 &&
+      data.preferredProtagonist in ['jason', 'lucia'] &&
+      data.photoUrl is string &&
+      data.photoUrl.size() <= 512 &&
+      data.totalCashEarned is number &&
+      data.totalCashEarned >= 0 &&
+      data.totalCashEarned <= 999999999 &&
+      data.highestCash is number &&
+      data.highestCash >= 0 &&
+      data.highestCash <= 999999999 &&
+      data.missionsCompleted is number &&
+      data.missionsCompleted >= 0 &&
+      data.missionsCompleted <= 10000 &&
+      data.peakWantedStars is number &&
+      data.peakWantedStars >= 0 &&
+      data.peakWantedStars <= 5 &&
+      data.totalPlaySeconds is number &&
+      data.totalPlaySeconds >= 0 &&
+      data.totalPlaySeconds <= 100000000 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint for PhoneLinkState
+    function isValidPhoneLinkState(data, userId) {
+      return data.keys().hasAll([
+        'uid',
+        'deviceName',
+        'deviceOs',
+        'wallpaperId',
+        'accentColor',
+        'batteryPct',
+        'isCharging',
+        'networkLabel',
+        'useRealClock',
+        'lockScreenEnabled',
+        'pairedPlatform',
+        'liveNote',
+        'liveSmsTitle',
+        'liveSmsBody',
+        'remoteCommand',
+        'remoteCommandNonce',
+        'personalContactsJson',
+        'pinnedAppsJson',
+        'lastPairedAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid',
+        'deviceName',
+        'deviceOs',
+        'wallpaperId',
+        'accentColor',
+        'batteryPct',
+        'isCharging',
+        'networkLabel',
+        'useRealClock',
+        'lockScreenEnabled',
+        'pairedPlatform',
+        'liveNote',
+        'liveSmsTitle',
+        'liveSmsBody',
+        'remoteCommand',
+        'remoteCommandNonce',
+        'personalContactsJson',
+        'pinnedAppsJson',
+        'lastPairedAt',
+        'updatedAt'
+      ]) &&
+      data.uid is string &&
+      data.uid.size() >= 1 &&
+      data.uid.size() <= 128 &&
+      data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.uid == request.auth.uid &&
+      data.uid == userId &&
+      data.deviceName is string &&
+      data.deviceName.size() >= 1 &&
+      data.deviceName.size() <= 48 &&
+      data.deviceOs is string &&
+      data.deviceOs.size() >= 2 &&
+      data.deviceOs.size() <= 16 &&
+      data.deviceOs in ['galaxy', 'ios', 'pixel', 'custom'] &&
+      data.wallpaperId is string &&
+      data.wallpaperId.size() >= 3 &&
+      data.wallpaperId.size() <= 32 &&
+      data.wallpaperId in ['midnight', 'ocean', 'sunset', 'emerald', 'amoled', 'custom'] &&
+      data.accentColor is string &&
+      data.accentColor.size() == 7 &&
+      data.accentColor.matches('^#[0-9a-fA-F]{6}$') &&
+      data.batteryPct is number &&
+      data.batteryPct >= 0 &&
+      data.batteryPct <= 100 &&
+      data.isCharging is bool &&
+      data.networkLabel is string &&
+      data.networkLabel.size() >= 1 &&
+      data.networkLabel.size() <= 24 &&
+      data.useRealClock is bool &&
+      data.lockScreenEnabled is bool &&
+      data.pairedPlatform is string &&
+      data.pairedPlatform.size() >= 1 &&
+      data.pairedPlatform.size() <= 48 &&
+      data.liveNote is string &&
+      data.liveNote.size() <= 280 &&
+      data.liveSmsTitle is string &&
+      data.liveSmsTitle.size() <= 80 &&
+      data.liveSmsBody is string &&
+      data.liveSmsBody.size() <= 240 &&
+      data.remoteCommand is string &&
+      data.remoteCommand.size() <= 32 &&
+      data.remoteCommand in ['', 'snap_photo', 'ring_phone', 'open_maps', 'toggle_mute'] &&
+      data.remoteCommandNonce is number &&
+      data.remoteCommandNonce >= 0 &&
+      data.remoteCommandNonce <= 100000000 &&
+      data.personalContactsJson is string &&
+      data.personalContactsJson.size() <= 2048 &&
+      data.pinnedAppsJson is string &&
+      data.pinnedAppsJson.size() <= 512 &&
+      data.lastPairedAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // PII-Isolated Player Account & Cloud Save Document
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidPlayerProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidPlayerProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Update profile callsign / protagonist / display info
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'callsign',
+            'displayName',
+            'preferredProtagonist',
+            'photoUrl',
+            'updatedAt'
+          ]) ||
+          // Action 2: Sync career progress & high scores
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'totalCashEarned',
+            'highestCash',
+            'missionsCompleted',
+            'peakWantedStars',
+            'totalPlaySeconds',
+            'updatedAt'
+          ]) ||
+          // Action 3: Combined profile + career sync
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'callsign',
+            'displayName',
+            'preferredProtagonist',
+            'photoUrl',
+            'totalCashEarned',
+            'highestCash',
+            'missionsCompleted',
+            'peakWantedStars',
+            'totalPlaySeconds',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId);
+
+      // Owner-only real-time smartphone companion state (/users/{userId}/phoneLink/device)
+      match /phoneLink/{linkId} {
+        allow get: if isValidId(userId)
+          && isValidId(linkId)
+          && linkId == 'device'
+          && isOwner(userId);
+        allow list: if false;
+
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(linkId)
+          && linkId == 'device'
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidPhoneLinkState(incoming(), userId)
+          && incoming().lastPairedAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(linkId)
+          && linkId == 'device'
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidPhoneLinkState(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().lastPairedAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow delete: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(linkId)
+          && linkId == 'device'
+          && isOwner(userId);
+      }
+    }
+  }
+}

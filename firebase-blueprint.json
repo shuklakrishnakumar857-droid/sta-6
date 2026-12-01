@@ -1,0 +1,250 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Private authenticated player account and Los Solis VI cloud career profile stored strictly under the owner's UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the account owner."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254,
+          "description": "Verified account email address (PII, owner-only access)."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Google account display name."
+        },
+        "callsign": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\- ]+$",
+          "minLength": 2,
+          "maxLength": 24,
+          "description": "Player's chosen Los Solis street callsign."
+        },
+        "preferredProtagonist": {
+          "type": "string",
+          "enum": ["jason", "lucia"],
+          "maxLength": 16,
+          "description": "Preferred starting protagonist in Los Solis VI."
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 512,
+          "description": "Optional avatar photo URL from Google Auth."
+        },
+        "totalCashEarned": {
+          "type": "number",
+          "description": "Cumulative career cash earned across sessions."
+        },
+        "highestCash": {
+          "type": "number",
+          "description": "Peak cash balance reached in a single session."
+        },
+        "missionsCompleted": {
+          "type": "number",
+          "description": "Highest or cumulative contracts cleared."
+        },
+        "peakWantedStars": {
+          "type": "number",
+          "description": "Peak police wanted level achieved (0 to 5)."
+        },
+        "totalPlaySeconds": {
+          "type": "number",
+          "description": "Total time played in seconds."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the player profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last profile or cloud save update."
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "callsign",
+        "preferredProtagonist",
+        "photoUrl",
+        "totalCashEarned",
+        "highestCash",
+        "missionsCompleted",
+        "peakWantedStars",
+        "totalPlaySeconds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PhoneLinkState": {
+      "title": "PhoneLinkState",
+      "description": "Owner-only real-time smartphone companion link, telemetry, and personal smartphone customization synced between the user's real phone and the in-game smartphone.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the account owner."
+        },
+        "deviceName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "description": "Personalized name of the user's smartphone."
+        },
+        "deviceOs": {
+          "type": "string",
+          "enum": ["galaxy", "ios", "pixel", "custom"],
+          "minLength": 2,
+          "maxLength": 16,
+          "description": "Phone UI persona matching the player's own smartphone."
+        },
+        "wallpaperId": {
+          "type": "string",
+          "enum": ["midnight", "ocean", "sunset", "emerald", "amoled", "custom"],
+          "minLength": 3,
+          "maxLength": 32,
+          "description": "Active wallpaper theme identifier."
+        },
+        "accentColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "minLength": 7,
+          "maxLength": 7,
+          "description": "Hex accent color for system UI highlights."
+        },
+        "batteryPct": {
+          "type": "number",
+          "description": "Real device battery percentage (0-100)."
+        },
+        "isCharging": {
+          "type": "boolean",
+          "description": "Real device charging state."
+        },
+        "networkLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "description": "Real device network label (e.g. 5G, Wi-Fi, LTE)."
+        },
+        "useRealClock": {
+          "type": "boolean",
+          "description": "Whether the smartphone displays real local clock time."
+        },
+        "lockScreenEnabled": {
+          "type": "boolean",
+          "description": "Whether pulling out the phone shows the lock screen first."
+        },
+        "pairedPlatform": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "description": "Detected real smartphone platform label."
+        },
+        "liveNote": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 280,
+          "description": "Quick note pushed from the linked real smartphone."
+        },
+        "liveSmsTitle": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80,
+          "description": "Title of the latest live message sent from the real smartphone."
+        },
+        "liveSmsBody": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240,
+          "description": "Body of the latest live message sent from the real smartphone."
+        },
+        "remoteCommand": {
+          "type": "string",
+          "enum": ["", "snap_photo", "ring_phone", "open_maps", "toggle_mute"],
+          "minLength": 0,
+          "maxLength": 32,
+          "description": "Latest remote command triggered from the companion smartphone."
+        },
+        "remoteCommandNonce": {
+          "type": "number",
+          "description": "Monotonic counter for triggering remote commands."
+        },
+        "personalContactsJson": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2048,
+          "description": "Bounded JSON array of the player's personal contacts."
+        },
+        "pinnedAppsJson": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 512,
+          "description": "Bounded JSON array of customized home screen app IDs."
+        },
+        "lastPairedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the real smartphone last synced."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last phone link update."
+        }
+      },
+      "required": [
+        "uid",
+        "deviceName",
+        "deviceOs",
+        "wallpaperId",
+        "accentColor",
+        "batteryPct",
+        "isCharging",
+        "networkLabel",
+        "useRealClock",
+        "lockScreenEnabled",
+        "pairedPlatform",
+        "liveNote",
+        "liveSmsTitle",
+        "liveSmsBody",
+        "remoteCommand",
+        "remoteCommandNonce",
+        "personalContactsJson",
+        "pinnedAppsJson",
+        "lastPairedAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/PlayerProfile"
+      },
+      "description": "Owner-only private player account, PII, callsign, and Los Solis VI career progression document."
+    },
+    "/users/{userId}/phoneLink/{linkId}": {
+      "schema": {
+        "$ref": "#/entities/PhoneLinkState"
+      },
+      "description": "Owner-only real-time smartphone companion state linking the user's physical smartphone to the in-game phone."
+    }
+  }
+}

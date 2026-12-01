@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    background-color: #09090b;
+    color: #f4f4f5;
+  }
+}
+
+.font-display {
+  font-family: "Big Shoulders Display", "Oswald", Impact, sans-serif;
+}
+
+.font-mono-hud {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-text-stroke {
+  text-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.92),
+    -1px -1px 0 rgba(0, 0, 0, 0.85),
+    1px -1px 0 rgba(0, 0, 0, 0.85),
+    -1px 1px 0 rgba(0, 0, 0, 0.85),
+    1px 1px 0 rgba(0, 0, 0, 0.85);
+}
+
+.hud-mini-map {
+  border-radius: 9999px;
+  padding: 3px;
+  background: linear-gradient(
+    135deg,
+    rgba(251, 191, 36, 0.88) 0%,
+    rgba(251, 113, 133, 0.56) 50%,
+    rgba(56, 189, 248, 0.78) 100%
+  );
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.78),
+    0 0 18px rgba(245, 158, 11, 0.16);
+}
+
+@keyframes hudModalIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-hud-modal {
+  animation: hudModalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
